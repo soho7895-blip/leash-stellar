@@ -1,0 +1,23 @@
+{
+  "name": "leash",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A spending vault for AI agents on Stellar: daily budgets, merchant allowlists and owner approval for big payments.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "stellar contract build",
+    "test": "cargo test",
+    "demo": "node scripts/demo.mjs",
+    "mcp": "node mcp/server.mjs",
+    "web": "node scripts/serve-web.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@stellar/stellar-sdk": "17.4.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Leash dashboard</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e8eaf0; --muted: #8b93a7;
+    --accent: #8b7cf6; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7fb; --panel: #fff; --line: #e3e6ee; --text: #151821; --muted: #5d6475; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 6px 0 22px; font-size: 14px; }
+  form { display: flex; gap: 8px; margin-bottom: 22px; }
+  input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: 13px ui-monospace, monospace; }
+  button { padding: 10px 16px; border-radius: 8px; border: 0; background: var(--accent);
+    color: white; font-weight: 600; cursor: pointer; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 22px; font-weight: 650; margin-top: 6px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); }
+  section { margin-top: 26px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  tr:last-child td { border-bottom: 0; }
+  code { font: 12px ui-monospace, monospace; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .paid { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+  .held { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+  .closed { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .muted { color: var(--muted); }
+  .empty { padding: 16px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 10px; }
+  a { color: var(--accent); }
+  .copy { cursor: pointer; border-bottom: 1px dotted var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🦮 <span>Leash</span> dashboard</h1>
+  <p class="sub">A live, read-only view of a Leash vault on Stellar testnet: the agent's budget, payments waiting for you, and every payment it made.</p>
+
+  <form id="f">
+    <input id="cid" placeholder="Vault contract ID (C...)" spellcheck="false" />
+    <button>Load</button>
+  </form>
+  <div id="err" class="err"></div>
+
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Waiting for you</h2>
+    <div id="pending"></div>
+  </section>
+
+  <section>
+    <h2>Activity <span class="muted" style="font-weight:400">(from contract events)</span></h2>
+    <div id="activity"></div>
+  </section>
+</main>
+
+<script type="module">
+import { contract, rpc, Networks, scValToNative } from "https://esm.sh/@stellar/stellar-sdk@17.4.0";
+
+const RPC = "https://soroban-testnet.stellar.org";
+const EXPLORER = "https://stellar.expert/explorer/testnet";
+const server = new rpc.Server(RPC);
+const $ = (id) => document.getElementById(id);
+const xlm = (s) => (Number(BigInt(s)) / 1e7).toLocaleString(undefined, { maximumFractionDigits: 7 });
+const short = (a) => `${a.slice(0, 5)}…${a.slice(-4)}`;
+const when = (secs) => new Date(Number(secs) * 1000).toLocaleString();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+async function guessId() {
+  const q = new URLSearchParams(location.search).get("id");
+  if (q) return q;
+  try {
+    const d = await (await fetch("../deployments/testnet.json")).json();
+    return d.contractId;
+  } catch { return ""; }
+}
+
+async function load(id) {
+  $("err").textContent = "";
+  history.replaceState(null, "", `?id=${id}`);
+  const c = await contract.Client.from({ contractId: id, rpcUrl: RPC, networkPassphrase: Networks.TESTNET });
+  const [status, policy, pending] = await Promise.all([c.status(), c.policy(), c.pending()]);
+  const s = status.result, p = policy.result;
+  const used = Number(s.spent) / Math.max(1, Number(p.period_limit));
+
+  $("cards").innerHTML = `
+    <div class="card"><div class="k">Vault balance</div><div class="v">${xlm(s.balance)} XLM</div></div>
+    <div class="card"><div class="k">Spent this period</div><div class="v">${xlm(s.spent)} / ${xlm(p.period_limit)}</div>
+      <div class="bar"><div style="width:${Math.min(100, used * 100)}%"></div></div></div>
+    <div class="card"><div class="k">Instant up to</div><div class="v">${xlm(p.instant_max)} XLM</div></div>
+    <div class="card"><div class="k">Budget resets</div><div class="v" style="font-size:15px">${when(s.period_ends_at)}</div></div>
+    <div class="card"><div class="k">Agent</div><div class="v" style="font-size:15px">${s.paused ? "⏸ Paused" : "▶ Active"}</div></div>`;
+
+  const rows = pending.result;
+  $("pending").innerHTML = rows.length === 0
+    ? `<div class="empty">Nothing is waiting. The agent is inside its limits.</div>`
+    : `<table><tr><th>#</th><th>Amount</th><th>To</th><th>For</th><th>Why held</th><th>Expires</th><th>Approve with</th></tr>
+      ${rows.map((r) => `<tr><td>${r.id}</td><td>${xlm(r.amount)} XLM</td>
+        <td><a href="${EXPLORER}/account/${r.merchant}" target="_blank">${short(r.merchant)}</a></td>
+        <td>${esc(r.memo)}</td><td>${r.reason.tag}</td><td>${when(r.expires_at)}</td>
+        <td><code class="copy" title="Click to copy">node scripts/owner.mjs approve ${r.id}</code></td></tr>`).join("")}</table>`;
+
+  await loadEvents(id);
+}
+
+async function loadEvents(id) {
+  const health = await server.getHealth();
+  const latest = (await server.getLatestLedger()).sequence;
+  const startLedger = Math.max(health.oldestLedger ?? latest - 100_000, latest - 120_000);
+  const res = await server.getEvents({ startLedger, filters: [{ type: "contract", contractIds: [id] }], limit: 200 });
+  const items = res.events.map((e) => {
+    const topics = e.topic.map((t) => scValToNative(t));
+    return { kind: topics[1], topics, data: scValToNative(e.value), tx: e.txHash, at: e.ledgerClosedAt };
+  }).reverse();
+
+  const line = (ev) => {
+    const d = ev.data;
+    switch (ev.kind) {
+      case "paid": return [`<span class="pill paid">paid</span>`, `${xlm(d.amount)} XLM to ${short(ev.topics[2])}`, d.request_id != null ? `approved request #${d.request_id} · ${esc(d.memo)}` : esc(d.memo)];
+      case "requested": return [`<span class="pill held">held</span>`, `${xlm(d.amount)} XLM to ${short(ev.topics[2])}`, `request #${d.id} · ${d.reason?.[0] ?? d.reason} · ${esc(d.memo)}`];
+      case "settled": return [`<span class="pill closed">${String(d.status?.[0] ?? d.status).toLowerCase()}</span>`, `request #${ev.topics[2]}`, ""];
+      case "merchant": return [`<span class="pill">merchant</span>`, short(ev.topics[2]), d.cap == null ? "removed" : `allowed, cap ${d.cap == 0 ? "none" : xlm(d.cap) + " XLM"}`];
+      case "funds": return [`<span class="pill">funds</span>`, `${Number(d.amount) > 0 ? "+" : ""}${xlm(d.amount)} XLM`, short(ev.topics[2])];
+      case "config": return [`<span class="pill">config</span>`, d.paused ? "paused" : "active", ""];
+      default: return [ev.kind, "", ""];
+    }
+  };
+  $("activity").innerHTML = items.length === 0
+    ? `<div class="empty">No events in the RPC's retention window yet.</div>`
+    : `<table><tr><th></th><th>What</th><th>Details</th><th>When</th><th>Tx</th></tr>
+      ${items.map((ev) => { const [a, b, c] = line(ev); return `<tr><td>${a}</td><td>${b}</td><td class="muted">${c}</td>
+        <td class="muted">${new Date(ev.at).toLocaleString()}</td>
+        <td><a href="${EXPLORER}/tx/${ev.tx}" target="_blank">${ev.tx.slice(0, 8)}…</a></td></tr>`; }).join("")}</table>`;
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.classList?.contains("copy")) navigator.clipboard?.writeText(e.target.textContent);
+});
+$("f").addEventListener("submit", (e) => { e.preventDefault(); run($("cid").value.trim()); });
+async function run(id) {
+  if (!id) return;
+  try { await load(id); } catch (e) { $("err").textContent = `Could not load the vault: ${e.message}`; console.error(e); }
+}
+const id = await guessId();
+$("cid").value = id;
+run(id);
+setInterval(() => run($("cid").value.trim()), 15_000);
+</script>
+</body>
+</html>
