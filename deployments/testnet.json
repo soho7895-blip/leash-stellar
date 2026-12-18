@@ -1,0 +1,84 @@
+{
+  "network": "testnet",
+  "createdAt": "2026-12-18T20:49:15.378Z",
+  "txs": [
+    {
+      "label": "upload contract Wasm",
+      "hash": "cb1315274cf5569c571c8eb80797bd7d1510cb755615324d50171102ec23098c",
+      "link": "https://stellar.expert/explorer/testnet/tx/cb1315274cf5569c571c8eb80797bd7d1510cb755615324d50171102ec23098c"
+    },
+    {
+      "label": "deploy vault",
+      "hash": "7d8156e69346f1809b5e97cfabcec1d1937598d15f5dae83b55d6de7abbeea9e",
+      "link": "https://stellar.expert/explorer/testnet/tx/7d8156e69346f1809b5e97cfabcec1d1937598d15f5dae83b55d6de7abbeea9e"
+    },
+    {
+      "label": "deposit 100 XLM",
+      "hash": "9e0582eb5dab7d97039187169bd1638def1c5b7132694069ce90ccee7dd559d7",
+      "link": "https://stellar.expert/explorer/testnet/tx/9e0582eb5dab7d97039187169bd1638def1c5b7132694069ce90ccee7dd559d7"
+    },
+    {
+      "label": "allow Weather API, capped at 5 XLM a day",
+      "hash": "ba66487f95618f06cdc357defc1435a9c9e7fc68901a8b2d3f42b6e9c3eb993e",
+      "link": "https://stellar.expert/explorer/testnet/tx/ba66487f95618f06cdc357defc1435a9c9e7fc68901a8b2d3f42b6e9c3eb993e"
+    },
+    {
+      "label": "allow GPU Cloud, no merchant cap",
+      "hash": "9b0730be0447e207c051e63952caafa24af88dc524f147134eeb8117b54b020c",
+      "link": "https://stellar.expert/explorer/testnet/tx/9b0730be0447e207c051e63952caafa24af88dc524f147134eeb8117b54b020c"
+    },
+    {
+      "label": "agent pays Weather API 1 XLM -> paid",
+      "hash": "5a994737ddef2e5120fd5a7caca2c5caad51348a9eabd7c730a0a56005508c2e",
+      "link": "https://stellar.expert/explorer/testnet/tx/5a994737ddef2e5120fd5a7caca2c5caad51348a9eabd7c730a0a56005508c2e"
+    },
+    {
+      "label": "agent pays Weather API 1 XLM -> paid",
+      "hash": "c658843332e2cccc3e8f2dd6f3b6a99dbb1a6489bf61cc458f6215c9cf3abe68",
+      "link": "https://stellar.expert/explorer/testnet/tx/c658843332e2cccc3e8f2dd6f3b6a99dbb1a6489bf61cc458f6215c9cf3abe68"
+    },
+    {
+      "label": "agent pays Weather API 1 XLM -> paid",
+      "hash": "3cb8c1514b1afeb50a654b9be2a9f47aeb63376ae6387f87950e3499df00a2a8",
+      "link": "https://stellar.expert/explorer/testnet/tx/3cb8c1514b1afeb50a654b9be2a9f47aeb63376ae6387f87950e3499df00a2a8"
+    },
+    {
+      "label": "agent pays 3 XLM (over the 5 XLM Weather API cap) -> held as request #1",
+      "hash": "200086d63f7605974dcec23b6553d549450f34d1762ce4a9f4280235e64caaba",
+      "link": "https://stellar.expert/explorer/testnet/tx/200086d63f7605974dcec23b6553d549450f34d1762ce4a9f4280235e64caaba"
+    },
+    {
+      "label": "agent pays 25 XLM (over the 10 XLM instant ceiling) -> held as request #2",
+      "hash": "c364a223be0f6b82dc55c8df38cbec40c52da8415ff0164df961304569a00639",
+      "link": "https://stellar.expert/explorer/testnet/tx/c364a223be0f6b82dc55c8df38cbec40c52da8415ff0164df961304569a00639"
+    },
+    {
+      "label": "owner approves request #2 (GPU Cloud)",
+      "hash": "5728cca9bd4633d8df6d59994894abdd45549dc52ee5e9731570982bdf8dffb2",
+      "link": "https://stellar.expert/explorer/testnet/tx/5728cca9bd4633d8df6d59994894abdd45549dc52ee5e9731570982bdf8dffb2"
+    },
+    {
+      "label": "owner rejects request #1 (Weather API)",
+      "hash": "4e4f71ce6995e5a372a36e168cdf7b96833da1bae853c5988f7036309af193f9",
+      "link": "https://stellar.expert/explorer/testnet/tx/4e4f71ce6995e5a372a36e168cdf7b96833da1bae853c5988f7036309af193f9"
+    }
+  ],
+  "accounts": {
+    "owner": "GCIXFCQQQEY4U72OX5ROTC45MYFR7PQRGF4K4BHMDXMKSPDHSS35K46T",
+    "agent": "GB2JSCRGRDPII7RXAAVTSEWK2SWP5FOI7VPMCMCPOZ25LUUJJTCNNSXP",
+    "weatherApi": "GBMGZBMX6S7GMYM4IXXG7WW3DUAFYY5YABXIBNDBVJCTCMBUPZLQ2US2",
+    "gpuCloud": "GDTEJNYDHPHHTL5SK7E7BZZQTYIGTUZ2XARQM4CSXW32JAHBUSNNXPAH",
+    "randomShop": "GATGNUC2DOBHAVJXXKX75LCBNAZTDCPR6TIW25RMMGXZ3QMB3A2VIZQP"
+  },
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmHash": "4e665365c8f085c137e2eee24109b1b3f4b2cca6a773627c947f0af946a2388e",
+  "contractId": "CA5RANICETW5HUBPU5LA5SZQ7EPD7LCQ7LKQMPAOWJ7YG4V6N7I54CN6",
+  "refused": "MerchantNotAllowed",
+  "summary": {
+    "balance": 72,
+    "spentToday": 28,
+    "leftToday": 22,
+    "pending": 0,
+    "periodEndsAt": "2026-12-19T20:49:25.000Z"
+  }
+}

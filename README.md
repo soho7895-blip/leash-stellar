@@ -168,7 +168,23 @@ Tools: `leash_status`, `leash_pay`, `leash_request`, `leash_cancel`. The model s
 
 See [`deployments/testnet.json`](deployments/testnet.json) for the vault contract ID, the Wasm hash, the accounts and every transaction hash from our run, each with a stellar.expert link.
 
-<!-- DEPLOYMENT-SUMMARY -->
+### Live on testnet (run of 2026-12-18)
+
+- **Vault contract:** [`CA5RANICETW5HUBPU5LA5SZQ7EPD7LCQ7LKQMPAOWJ7YG4V6N7I54CN6`](https://stellar.expert/explorer/testnet/contract/CA5RANICETW5HUBPU5LA5SZQ7EPD7LCQ7LKQMPAOWJ7YG4V6N7I54CN6)
+- **Wasm hash:** `4e665365c8f085c137e2eee24109b1b3f4b2cca6a773627c947f0af946a2388e`
+- **Token:** native XLM (SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`)
+
+| Step | Transaction |
+|---|---|
+| Deploy the vault | [`7d8156e693…`](https://stellar.expert/explorer/testnet/tx/7d8156e69346f1809b5e97cfabcec1d1937598d15f5dae83b55d6de7abbeea9e) |
+| Owner deposits 100 XLM | [`9e0582eb5d…`](https://stellar.expert/explorer/testnet/tx/9e0582eb5dab7d97039187169bd1638def1c5b7132694069ce90ccee7dd559d7) |
+| Agent pays 1 XLM, settles instantly | [`3cb8c1514b…`](https://stellar.expert/explorer/testnet/tx/3cb8c1514b1afeb50a654b9be2a9f47aeb63376ae6387f87950e3499df00a2a8) |
+| 3 XLM over the merchant cap, held as request #1 | [`200086d63f…`](https://stellar.expert/explorer/testnet/tx/200086d63f7605974dcec23b6553d549450f34d1762ce4a9f4280235e64caaba) |
+| 25 XLM over the instant ceiling, held as request #2 | [`c364a223be…`](https://stellar.expert/explorer/testnet/tx/c364a223be0f6b82dc55c8df38cbec40c52da8415ff0164df961304569a00639) |
+| Owner approves request #2 | [`5728cca9bd…`](https://stellar.expert/explorer/testnet/tx/5728cca9bd4633d8df6d59994894abdd45549dc52ee5e9731570982bdf8dffb2) |
+| Owner rejects request #1 | [`4e4f71ce69…`](https://stellar.expert/explorer/testnet/tx/4e4f71ce6995e5a372a36e168cdf7b96833da1bae853c5988f7036309af193f9) |
+
+A payment to a merchant that is not on the allowlist fails in simulation with `MerchantNotAllowed`, so it never reaches the ledger. End state: 72 XLM left, 28 XLM spent today, nothing pending.
 
 ---
 

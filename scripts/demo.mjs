@@ -155,7 +155,10 @@ async function main() {
 
   step(6, "A merchant that is not on the list is refused outright");
   try {
-    await agent.pay({ merchant: k.randomShop.publicKey(), amount: toStroops(1), memo: "???" });
+    // The SDK only simulates here; reading .result surfaces a failed simulation.
+    const tx = await agent.pay({ merchant: k.randomShop.publicKey(), amount: toStroops(1), memo: "???" });
+    if (tx.simulation && "error" in tx.simulation) throw new Error(tx.simulation.error);
+    void tx.result;
     log("   unexpected: payment was accepted");
   } catch (e) {
     log(`   refused in simulation: ${errorName(e) ?? e.message}`);
