@@ -1,0 +1,42 @@
+name: Deploy to testnet
+# Builds the contract, deploys a fresh vault to Stellar testnet, runs the
+# scripted demo and commits deployments/testnet.json back to the repo.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          set -e
+          V=30.0.1
+          if curl -fsSL -o cli.tgz "https://github.com/stellar/stellar-cli/releases/download/v$V/stellar-cli-$V-x86_64-unknown-linux-gnu.tar.gz"; then
+            tar xzf cli.tgz && sudo mv stellar /usr/local/bin/
+          else
+            cargo install --locked stellar-cli --version "$V"
+          fi
+          stellar --version
+      - name: Build contract
+        run: stellar contract build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy and run demo
+        run: node scripts/demo.mjs
+      - name: Commit deployment record
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/testnet.json
+          git commit -m "Record testnet deployment" || echo "nothing to commit"
+          git push
