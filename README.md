@@ -168,6 +168,10 @@ Tools: `leash_status`, `leash_pay`, `leash_request`, `leash_cancel`. The model s
 
 See [`deployments/testnet.json`](deployments/testnet.json) for the vault contract ID, the Wasm hash, the accounts and every transaction hash from our run, each with a stellar.expert link.
 
+### Demo video
+
+A 90-second walkthrough of the rules and the live testnet run: [docs/leash-demo.mp4](docs/leash-demo.mp4).
+
 ### Live on testnet (run of 2026-12-18)
 
 - **Vault contract:** [`CA5RANICETW5HUBPU5LA5SZQ7EPD7LCQ7LKQMPAOWJ7YG4V6N7I54CN6`](https://stellar.expert/explorer/testnet/contract/CA5RANICETW5HUBPU5LA5SZQ7EPD7LCQ7LKQMPAOWJ7YG4V6N7I54CN6)
